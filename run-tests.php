@@ -131,6 +131,17 @@ SAFE_MODE_WARNING;
 }
 
 $environment = isset($_ENV) ? $_ENV : array();
+// Note: php.ini-development sets variables_order="GPCS" not "EGPCS", in which case $_ENV is NOT populated.
+//       detect and handle this case, or die or warn
+if (empty($environment)) {
+	// getenv() returns all environment variables only as of PHP 7.1,
+	// so take them from $_SERVER, where the CLI registers them too
+	foreach ($_SERVER as $name => $value) {
+		if (is_string($value) && getenv($name) === $value) {
+			$environment[$name] = $value;
+		}
+	}
+}
 if ((substr(PHP_OS, 0, 3) == "WIN") && empty($environment["SystemRoot"])) {
   $environment["SystemRoot"] = getenv("SystemRoot");
 }
