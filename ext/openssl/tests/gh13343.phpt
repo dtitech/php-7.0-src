@@ -1,8 +1,8 @@
 --TEST--
-Bug #74341 (openssl_x509_parse fails to parse ASN.1 UTCTime without seconds)
+GH-13343: openssl_x509_parse should not allow omitted seconds in UTCTimes
 --SKIPIF--
 <?php
-if (!extension_loaded("openssl")) die("skip");
+if (!extension_loaded("openssl")) die('skip');
 if (OPENSSL_VERSION_NUMBER >= 0x30300000) die('skip For OpenSSL < 3.3');
 ?>
 --FILE--
@@ -48,8 +48,8 @@ lOzTF7xAUxmPUnNb2teatMf2Rmj0fs+d
 
 $parsed_cert = openssl_x509_parse($pem_cert);
 var_dump($parsed_cert['validFrom_time_t']);
-var_dump($parsed_cert['validTo_time_t']);
 ?>
 --EXPECTF--
-int(1389052800)
-int(1459494000)
+
+Warning: openssl_x509_parse(): Unable to parse time string 1401070000Z correctly in %s on line %d
+int(-1)
