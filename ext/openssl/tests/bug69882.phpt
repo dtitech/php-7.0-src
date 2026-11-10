@@ -6,7 +6,10 @@ if (!extension_loaded("openssl")) die("skip");
 ?>
 --FILE--
 <?php
-$p12 = file_get_contents(__DIR__.'/p12_with_extra_certs.p12');
+$cert = file_get_contents(__DIR__ . "/public.crt");
+$priv = file_get_contents(__DIR__ . "/private.crt");
+$extracert = file_get_contents(__DIR__ . "/cert.crt");
+openssl_pkcs12_export($cert, $p12, $priv, 'qwerty', array('extracerts' => $extracert));
 
 $result = openssl_pkcs12_read($p12, $cert_data, 'qwerty');
 var_dump($result);

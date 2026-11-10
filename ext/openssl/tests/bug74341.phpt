@@ -1,7 +1,10 @@
 --TEST--
 Bug #74341 (openssl_x509_parse fails to parse ASN.1 UTCTime without seconds)
 --SKIPIF--
-<?php if (!extension_loaded("openssl")) print "skip"; ?>
+<?php
+if (!extension_loaded("openssl")) die("skip");
+if (OPENSSL_VERSION_NUMBER >= 0x30300000) die('skip For OpenSSL < 3.3');
+?>
 --FILE--
 <?php
 
