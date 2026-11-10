@@ -10,6 +10,11 @@ if (!extension_loaded('readline') || readline_info('done') !== NULL) {
 --FILE--
 <?php
 $php = getenv('TEST_PHP_EXECUTABLE');
+$ini = getenv('TEST_PHP_EXTRA_ARGS');
+if ($ini === false && !php_ini_loaded_file() && file_exists(ini_get('extension_dir') . '/readline.' . PHP_SHLIB_SUFFIX)) {
+	// run-tests.php of PHP 7.0 does not set TEST_PHP_EXTRA_ARGS
+	$ini = '-n -d extension_dir=' . ini_get('extension_dir') . ' -d extension=readline.' . PHP_SHLIB_SUFFIX;
+}
 
 $codes = array();
 
@@ -51,7 +56,7 @@ EOT;
 foreach ($codes as $key => $code) {
 	echo "\n--------------\nSnippet no. $key:\n--------------\n";
 	$code = escapeshellarg($code);
-	echo `echo $code | "$php" -a`, "\n";
+	echo `echo $code | "$php" $ini -a`, "\n";
 }
 
 echo "\nDone\n";
