@@ -8,10 +8,14 @@ if (OPENSSL_VERSION_NUMBER < 0x10000000) die("skip Output requires OpenSSL 1.0")
 ?>
 --FILE--
 <?php
+include 'CertificateGenerator.inc';
+$certificateGenerator = new CertificateGenerator();
+$certificateGenerator->saveCaCert(dirname(__FILE__) . "/san-cert.pem");
+
 $cert = "file://" . dirname(__FILE__) . "/cert.crt";
 $bert = "file://" . dirname(__FILE__) . "/bug41033.pem";
 $sert = "file://" . dirname(__FILE__) . "/san-cert.pem";
-$cpca = dirname(__FILE__) . "/san-ca.pem";
+$cpca = dirname(__FILE__) . "/san-cert.pem";
 $utfl = dirname(__FILE__) . "/sni_server_domain1.pem";
 $rcrt = openssl_x509_read($cert);
 
@@ -83,6 +87,10 @@ var_dump(openssl_x509_checkpurpose($sert, X509_PURPOSE_SMIME_SIGN, array($cpca),
 var_dump(openssl_x509_checkpurpose($sert, X509_PURPOSE_SMIME_ENCRYPT, array($cpca), $utfl));
 var_dump(openssl_x509_checkpurpose($sert, X509_PURPOSE_CRL_SIGN, array($cpca), $utfl));
 var_dump(openssl_x509_checkpurpose($sert, X509_PURPOSE_ANY, array($cpca), $utfl));
+?>
+--CLEAN--
+<?php
+@unlink(dirname(__FILE__) . "/san-cert.pem");
 ?>
 --EXPECT--
 bool(false)
