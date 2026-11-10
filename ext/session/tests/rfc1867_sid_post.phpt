@@ -18,6 +18,7 @@ session.upload_progress.freq=0
 session.save_handler=files
 --SKIPIF--
 <?php include('skipif.inc'); ?>
+<?php die('skip session upload progress is disabled by 0230-Avoid-state-corruption-via-bailout.patch'); ?>
 --POST_RAW--
 Content-Type: multipart/form-data; boundary=---------------------------20896060251896012921717172737
 -----------------------------20896060251896012921717172737

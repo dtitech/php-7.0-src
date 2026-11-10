@@ -19,6 +19,7 @@ session.upload_progress.min_freq=0.000000001
 session.save_handler=files
 --SKIPIF--
 <?php include('skipif.inc'); ?>
+<?php die('skip session upload progress is disabled by 0230-Avoid-state-corruption-via-bailout.patch'); ?>
 --COOKIE--
 PHPSESSID=rfc1867-tests
 --GET--
