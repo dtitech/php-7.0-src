@@ -1,7 +1,10 @@
 --TEST--
 recode_string() function - Testing string conversions between latin1, UTF-8 and html
 --SKIPIF--
-<?php if (!extension_loaded("recode")) print "skip"; ?>
+<?php
+if (!extension_loaded("recode")) die("skip");
+if (@recode_string('utf-8..html', "\xc3\xa5") !== '&aring;') die("skip the system librecode recodes UTF-8 to HTML incorrectly");
+?>
 --FILE--
 <?php
 function ascii2hex($ascii) {
@@ -24,9 +27,9 @@ function hex2ascii($hex){
 }
 
 $lat1_hex_org = '31 32 33 e5 e4 f6 61 62 63';
-$utf8_hex = ascii2hex(recode_string('lat1..utf-8', hex2ascii($lat1_hex_org)));
+$utf8_hex = ascii2hex(recode_string('latin1..utf-8', hex2ascii($lat1_hex_org)));
 $html = recode_string('utf-8..html', hex2ascii($utf8_hex));
-$lat1_hex = ascii2hex(recode_string('html..lat1', $html));
+$lat1_hex = ascii2hex(recode_string('html..latin1', $html));
 
 echo "#" . $utf8_hex . "#\n";
 echo "#" . $html . "#\n";
