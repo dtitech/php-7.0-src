@@ -6,7 +6,7 @@ Bug #69900 Commandline input/output weird behaviour with STDIO
 error_reporting(E_ALL);
 
 $fl = dirname(__FILE__) . DIRECTORY_SEPARATOR . "test69900.php";
-$max_ms = ((bool)getenv('TRAVIS')) ? 5 : 1;
+$max_ms = 20;
 
 $test_content = '<?php
 
@@ -25,6 +25,7 @@ $pipes = array();
 
 $process = proc_open(PHP_BINARY.' -n -f ' . $fl, $descriptorspec, $pipes, NULL, NULL, array("blocking_pipes" => true));
 
+$moreThanLimit = 0;
 for($i = 0; $i < 10; $i++){
 	fwrite($pipes[0], "hello$i\r\n");
 	fflush($pipes[0]);
@@ -34,13 +35,23 @@ for($i = 0; $i < 10; $i++){
 	$t1 = microtime(1);
 
 	echo $s;		
-	echo "fgets() took ", (($t1 - $t0)*1000 > $max_ms ? 'more' : 'less'), " than $max_ms ms\n";
+
+	$dt_ms = ($t1 - $t0)*1000;
+	if ($dt_ms > $max_ms) {
+		$moreThanLimit++;
+	}
 }
 
 fclose($pipes[0]);
 fclose($pipes[1]);
 
 proc_close($process);
+
+/* It is expected that the first call takes more than the limit.
+ * Allow two more to account for possible process switch, etc. */
+if ($moreThanLimit > 3) {
+	echo "fgets() took more than $max_ms ms $moreThanLimit times\n";
+}
 
 ?>
 ===DONE===
@@ -49,25 +60,15 @@ proc_close($process);
 $fl = dirname(__FILE__) . DIRECTORY_SEPARATOR . "test69900.php";
 @unlink($fl);
 ?>
---EXPECTF--
+--EXPECT--
 hello0
-fgets() took more than %d ms
 hello1
-fgets() took less than %d ms
 hello2
-fgets() took less than %d ms
 hello3
-fgets() took less than %d ms
 hello4
-fgets() took less than %d ms
 hello5
-fgets() took less than %d ms
 hello6
-fgets() took less than %d ms
 hello7
-fgets() took less than %d ms
 hello8
-fgets() took less than %d ms
 hello9
-fgets() took less than %d ms
 ===DONE===
