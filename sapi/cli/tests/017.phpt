@@ -60,7 +60,7 @@ echo "\nDone\n";
 --------------
 Snippet no. 1:
 --------------
-Interactive shell
+Interactive %s
 
 Hello world
 
@@ -68,7 +68,7 @@ Hello world
 --------------
 Snippet no. 2:
 --------------
-Interactive shell
+Interactive %s
 
 multine
 single
@@ -78,7 +78,7 @@ quote
 --------------
 Snippet no. 3:
 --------------
-Interactive shell
+Interactive %s
 
 Here
 comes
@@ -89,7 +89,7 @@ doc
 --------------
 Snippet no. 4:
 --------------
-Interactive shell
+Interactive %s
 
 Done
 
@@ -97,10 +97,9 @@ Done
 --------------
 Snippet no. 5:
 --------------
-Interactive shell
+PHP Parse error:  syntax error, unexpected ')' in php shell code on line 1
+Interactive %s
 
-
-Parse error: syntax error, unexpected ')' in php shell code on line 1
 
 
 Done
