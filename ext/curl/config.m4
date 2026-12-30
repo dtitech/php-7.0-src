@@ -1,5 +1,5 @@
 dnl
-dnl $Id$ 
+dnl $Id$
 dnl
 
 PHP_ARG_WITH(curl, for cURL support,
@@ -17,24 +17,12 @@ if test "$PHP_CURL" != "no"; then
         break
       fi
     done
-    if test -z "$CURL_DIR"; then
-      AC_MSG_RESULT(not found)
-      if which dpkg-architecture>/dev/null; then
-        AC_MSG_CHECKING(for cURL in multiarch path)
-        CURL_MULTIARCH_INCLUDE=/usr/include/$(dpkg-architecture -qDEB_HOST_MULTIARCH)
-        if test -r $CURL_MULTIARCH_INCLUDE/curl/easy.h; then
-          CURL_DIR=/usr
-          AC_MSG_RESULT(found in $CURL_MULTIARCH_INCLUDE)
-        else
-          AC_MSG_RESULT(not found)
-        fi
-      fi
-    fi
   fi
 
   if test -z "$CURL_DIR"; then
-    AC_MSG_ERROR(Could not find cURL, please reinstall the libcurl distribution -dnl
- easy.h should be in <curl-dir>/include/curl/)
+    AC_MSG_RESULT(not found)
+    AC_MSG_ERROR(Please reinstall the libcurl distribution -
+    easy.h should be in <curl-dir>/include/curl/)
   fi
 
   CURL_CONFIG="curl-config"
@@ -57,28 +45,25 @@ if test "$PHP_CURL" != "no"; then
     AC_MSG_ERROR(cURL version 7.10.5 or later is required to compile php with cURL support)
   fi
 
-  if test -z "$CURL_MULTIARCH_INCLUDE"; then
-    PHP_ADD_INCLUDE($CURL_DIR/include)
-  else
-    PHP_ADD_INCLUDE($CURL_MULTIARCH_INCLUDE)
-  fi
+  PHP_ADD_INCLUDE($CURL_DIR/include)
   PHP_EVAL_LIBLINE($CURL_LIBS, CURL_SHARED_LIBADD)
   PHP_ADD_LIBRARY_WITH_PATH(curl, $CURL_DIR/$PHP_LIBDIR, CURL_SHARED_LIBADD)
-  
+
   AC_MSG_CHECKING([for SSL support in libcurl])
   CURL_SSL=`$CURL_CONFIG --feature | $EGREP SSL`
   if test "$CURL_SSL" = "SSL"; then
     AC_MSG_RESULT([yes])
     AC_DEFINE([HAVE_CURL_SSL], [1], [Have cURL with  SSL support])
-   
+
     save_CFLAGS="$CFLAGS"
     CFLAGS="`$CURL_CONFIG --cflags`"
     save_LDFLAGS="$LDFLAGS"
     LDFLAGS="`$CURL_CONFIG --libs`"
-   
+
     AC_PROG_CPP
     AC_MSG_CHECKING([for openssl support in libcurl])
-    AC_TRY_RUN([
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
+#include <string.h>
 #include <curl/curl.h>
 
 int main(int argc, char *argv[])
@@ -93,7 +78,7 @@ int main(int argc, char *argv[])
   }
   return 1;
 }
-    ],[
+    ]])], [
       AC_MSG_RESULT([yes])
       AC_CHECK_HEADERS([openssl/crypto.h], [
         AC_DEFINE([HAVE_CURL_OPENSSL], [1], [Have cURL with OpenSSL support])
@@ -103,15 +88,16 @@ int main(int argc, char *argv[])
     ], [
       AC_MSG_RESULT([no])
     ])
-   
+
     AC_MSG_CHECKING([for gnutls support in libcurl])
-    AC_TRY_RUN([
+    AC_RUN_IFELSE([AC_LANG_SOURCE([[
+#include <string.h>
 #include <curl/curl.h>
 
 int main(int argc, char *argv[])
 {
   curl_version_info_data *data = curl_version_info(CURLVERSION_NOW);
-  
+
   if (data && data->ssl_version && *data->ssl_version) {
     const char *ptr = data->ssl_version;
 
@@ -120,7 +106,7 @@ int main(int argc, char *argv[])
   }
   return 1;
 }
-], [
+    ]])], [
       AC_MSG_RESULT([yes])
       AC_CHECK_HEADER([gcrypt.h], [
         AC_DEFINE([HAVE_CURL_GNUTLS], [1], [Have cURL with GnuTLS support])
@@ -130,15 +116,15 @@ int main(int argc, char *argv[])
     ], [
       AC_MSG_RESULT([no])
     ])
-   
+
     CFLAGS="$save_CFLAGS"
     LDFLAGS="$save_LDFLAGS"
   else
     AC_MSG_RESULT([no])
   fi
 
-  PHP_CHECK_LIBRARY(curl,curl_easy_perform, 
-  [ 
+  PHP_CHECK_LIBRARY(curl,curl_easy_perform,
+  [
     AC_DEFINE(HAVE_CURL,1,[ ])
   ],[
     AC_MSG_ERROR(There is something wrong. Please check config.log for more information.)
