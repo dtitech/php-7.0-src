@@ -53,10 +53,6 @@
 #undef X509_EXTENSIONS
 #endif
 
-#ifdef NETWARE
-#include <sys/select.h>
-#endif
-
 /* OpenSSL 1.0.2 removes SSLv2 support entirely*/
 #if OPENSSL_VERSION_NUMBER < 0x10002000L && !defined(OPENSSL_NO_SSL2)
 #define HAVE_SSL2 1
